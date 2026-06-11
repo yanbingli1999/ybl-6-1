@@ -1,8 +1,194 @@
 {
   "version": "1.0",
-  "lastUpdated": 1781159260953,
-  "lastActiveSchemeId": "schem-37642b07-4a64-0b10-c7dd",
+  "lastUpdated": 1781162509890,
+  "lastActiveSchemeId": "schem-475681d0-7135-a85b-7620",
   "schemes": [
+    {
+      "id": "schem-475681d0-7135-a85b-7620",
+      "name": "测试新建方案",
+      "createdAt": 1781162444677,
+      "updatedAt": 1781162509889,
+      "params": {
+        "roofArea": 100,
+        "orientation": "S",
+        "tiltAngle": 30,
+        "moduleEfficiency": 21,
+        "avgSunlightHours": 4,
+        "electricityPrice": 0.56,
+        "installationCost": 36000
+      },
+      "result": {
+        "annualGeneration": 25141.2,
+        "annualRevenue": 14079.07,
+        "paybackYears": 2.6,
+        "netProfit25Years": 259341.82,
+        "co2Reduction": 19.74,
+        "revenueCurve": [
+          {
+            "year": 0,
+            "cumulative": 0,
+            "cost": -36000
+          },
+          {
+            "year": 1,
+            "cumulative": 14079.07,
+            "cost": -36000
+          },
+          {
+            "year": 2,
+            "cumulative": 27946.95,
+            "cost": -36000
+          },
+          {
+            "year": 3,
+            "cumulative": 41606.82,
+            "cost": -36000
+          },
+          {
+            "year": 4,
+            "cumulative": 55061.79,
+            "cost": -36000
+          },
+          {
+            "year": 5,
+            "cumulative": 68314.93,
+            "cost": -36000
+          },
+          {
+            "year": 6,
+            "cumulative": 81369.28,
+            "cost": -36000
+          },
+          {
+            "year": 7,
+            "cumulative": 94227.81,
+            "cost": -36000
+          },
+          {
+            "year": 8,
+            "cumulative": 106893.46,
+            "cost": -36000
+          },
+          {
+            "year": 9,
+            "cumulative": 119369.13,
+            "cost": -36000
+          },
+          {
+            "year": 10,
+            "cumulative": 131657.66,
+            "cost": -36000
+          },
+          {
+            "year": 11,
+            "cumulative": 143761.87,
+            "cost": -36000
+          },
+          {
+            "year": 12,
+            "cumulative": 155684.51,
+            "cost": -36000
+          },
+          {
+            "year": 13,
+            "cumulative": 167428.31,
+            "cost": -36000
+          },
+          {
+            "year": 14,
+            "cumulative": 178995.96,
+            "cost": -36000
+          },
+          {
+            "year": 15,
+            "cumulative": 190390.09,
+            "cost": -36000
+          },
+          {
+            "year": 16,
+            "cumulative": 201613.31,
+            "cost": -36000
+          },
+          {
+            "year": 17,
+            "cumulative": 212668.18,
+            "cost": -36000
+          },
+          {
+            "year": 18,
+            "cumulative": 223557.22,
+            "cost": -36000
+          },
+          {
+            "year": 19,
+            "cumulative": 234282.94,
+            "cost": -36000
+          },
+          {
+            "year": 20,
+            "cumulative": 244847.76,
+            "cost": -36000
+          },
+          {
+            "year": 21,
+            "cumulative": 255254.11,
+            "cost": -36000
+          },
+          {
+            "year": 22,
+            "cumulative": 265504.37,
+            "cost": -36000
+          },
+          {
+            "year": 23,
+            "cumulative": 275600.88,
+            "cost": -36000
+          },
+          {
+            "year": 24,
+            "cumulative": 285545.93,
+            "cost": -36000
+          },
+          {
+            "year": 25,
+            "cumulative": 295341.82,
+            "cost": -36000
+          }
+        ],
+        "sensitivity": {
+          "efficiencyP10": {
+            "annualRevenue": 15486.98,
+            "paybackYears": 2.3,
+            "delta": 10
+          },
+          "efficiencyM10": {
+            "annualRevenue": 12671.16,
+            "paybackYears": 2.9,
+            "delta": -10
+          },
+          "sunlightP10": {
+            "annualRevenue": 15486.98,
+            "paybackYears": 2.3,
+            "delta": 10
+          },
+          "sunlightM10": {
+            "annualRevenue": 12671.16,
+            "paybackYears": 2.9,
+            "delta": -10
+          },
+          "priceP10": {
+            "annualRevenue": 15486.98,
+            "paybackYears": 2.3,
+            "delta": 10
+          },
+          "priceM10": {
+            "annualRevenue": 12671.16,
+            "paybackYears": 2.9,
+            "delta": -10
+          }
+        }
+      }
+    },
     {
       "id": "schem-37642b07-4a64-0b10-c7dd",
       "name": "我家南向屋顶 80㎡",
@@ -200,6 +386,45 @@
     "installationCost": 36000
   },
   "calculateHistory": [
+    {
+      "schemeId": "schem-475681d0-7135-a85b-7620",
+      "timestamp": 1781162509890,
+      "paramsSnapshot": {
+        "roofArea": 100,
+        "orientation": "S",
+        "tiltAngle": 30,
+        "moduleEfficiency": 21,
+        "avgSunlightHours": 4,
+        "electricityPrice": 0.56,
+        "installationCost": 36000
+      }
+    },
+    {
+      "schemeId": "schem-475681d0-7135-a85b-7620",
+      "timestamp": 1781162469393,
+      "paramsSnapshot": {
+        "roofArea": 601,
+        "orientation": "S",
+        "tiltAngle": 30,
+        "moduleEfficiency": 21,
+        "avgSunlightHours": 4,
+        "electricityPrice": 0.56,
+        "installationCost": 36000
+      }
+    },
+    {
+      "schemeId": "schem-475681d0-7135-a85b-7620",
+      "timestamp": 1781162444677,
+      "paramsSnapshot": {
+        "roofArea": 60,
+        "orientation": "S",
+        "tiltAngle": 30,
+        "moduleEfficiency": 21,
+        "avgSunlightHours": 4,
+        "electricityPrice": 0.56,
+        "installationCost": 36000
+      }
+    },
     {
       "schemeId": "schem-37642b07-4a64-0b10-c7dd",
       "timestamp": 1781159260953,

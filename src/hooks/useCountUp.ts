@@ -6,17 +6,22 @@ export function useCountUp(
   digits = 0,
 ): number {
   const [display, setDisplay] = useState(value);
-  const fromRef = useRef(value);
+  const fromRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const from = fromRef.current;
     const to = value;
 
-    if (from === to || !isFinite(to) || !isFinite(from)) {
+    if (!isFinite(to) || fromRef.current === null) {
       setDisplay(to);
       fromRef.current = to;
+      return;
+    }
+
+    const from = fromRef.current;
+
+    if (from === to) {
       return;
     }
 
@@ -40,7 +45,6 @@ export function useCountUp(
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, duration, digits]);
 
   return display;

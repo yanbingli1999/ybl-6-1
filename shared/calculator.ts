@@ -5,8 +5,8 @@ import type {
   SensitivityResult,
   RevenuePoint,
   ValidationError,
-  DEFAULT_PARAMS,
 } from './types';
+import { DEFAULT_PARAMS } from './types';
 
 const SYSTEM_LOSS_FACTOR = 0.82;
 const ANNUAL_DECAY_RATE = 0.015;
@@ -168,9 +168,22 @@ export function calculateSensitivity(base: SchemeParams): SensitivityResult {
   };
 }
 
-export const PARAM_RANGES: Record<keyof SchemeParams, { min: number; max: number; unit: string; step?: number }> = {
+export const VALID_ORIENTATIONS: Orientation[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+interface NumberParamRange {
+  min: number;
+  max: number;
+  unit: string;
+  step?: number;
+}
+
+type ParamRanges = Record<
+  Exclude<keyof SchemeParams, 'orientation'>,
+  NumberParamRange
+>;
+
+export const PARAM_RANGES: ParamRanges = {
   roofArea: { min: 5, max: 5000, unit: 'm²', step: 1 },
-  orientation: { min: 0, max: 7, unit: '' },
   tiltAngle: { min: 0, max: 90, unit: '°', step: 1 },
   moduleEfficiency: { min: 10, max: 25, unit: '%', step: 0.1 },
   avgSunlightHours: { min: 2, max: 12, unit: '小时/天', step: 0.1 },
@@ -178,98 +191,55 @@ export const PARAM_RANGES: Record<keyof SchemeParams, { min: number; max: number
   installationCost: { min: 1000, max: 10000000, unit: '元', step: 100 },
 };
 
-export const VALID_ORIENTATIONS: Orientation[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function validateNumberField(
+  key: keyof SchemeParams,
+  value: unknown,
+  range: NumberParamRange,
+  label: string,
+  unit: string,
+): ValidationError | null {
+  if (typeof value !== 'number' || isNaN(value) || !isFinite(value)) {
+    return { field: key, message: `${label}必须是有效数字` };
+  }
+  if (value < range.min || value > range.max) {
+    return {
+      field: key,
+      message: `${label}需在 ${range.min}-${range.max} ${unit} 之间`,
+    };
+  }
+  return null;
+}
 
 export function validateParams(
   params: Partial<SchemeParams>,
-  defaults: SchemeParams = {} as typeof DEFAULT_PARAMS,
+  defaults: SchemeParams = DEFAULT_PARAMS,
 ): ValidationError[] {
   const errors: ValidationError[] = [];
   const p = { ...defaults, ...params };
 
-  if (p.roofArea !== undefined) {
-    if (typeof p.roofArea !== 'number' || isNaN(p.roofArea)) {
-      errors.push({ field: 'roofArea', message: '屋顶面积必须是数字' });
-    } else if (p.roofArea < PARAM_RANGES.roofArea.min || p.roofArea > PARAM_RANGES.roofArea.max) {
-      errors.push({
-        field: 'roofArea',
-        message: `屋顶面积需在 ${PARAM_RANGES.roofArea.min}-${PARAM_RANGES.roofArea.max} 平方米之间`,
-      });
-    }
-  }
+  const err1 = validateNumberField('roofArea', p.roofArea, PARAM_RANGES.roofArea, '屋顶面积', '平方米');
+  if (err1) errors.push(err1);
 
   if (p.orientation !== undefined) {
     if (!VALID_ORIENTATIONS.includes(p.orientation as Orientation)) {
-      errors.push({ field: 'orientation', message: '请选择有效朝向' });
+      errors.push({ field: 'orientation', message: '请选择有效朝向（N/NE/E/SE/S/SW/W/NW）' });
     }
   }
 
-  if (p.tiltAngle !== undefined) {
-    if (typeof p.tiltAngle !== 'number' || isNaN(p.tiltAngle)) {
-      errors.push({ field: 'tiltAngle', message: '倾角必须是数字' });
-    } else if (p.tiltAngle < PARAM_RANGES.tiltAngle.min || p.tiltAngle > PARAM_RANGES.tiltAngle.max) {
-      errors.push({
-        field: 'tiltAngle',
-        message: `倾角需在 ${PARAM_RANGES.tiltAngle.min}-${PARAM_RANGES.tiltAngle.max} 度之间`,
-      });
-    }
-  }
+  const err2 = validateNumberField('tiltAngle', p.tiltAngle, PARAM_RANGES.tiltAngle, '安装倾角', '度');
+  if (err2) errors.push(err2);
 
-  if (p.moduleEfficiency !== undefined) {
-    if (typeof p.moduleEfficiency !== 'number' || isNaN(p.moduleEfficiency)) {
-      errors.push({ field: 'moduleEfficiency', message: '组件效率必须是数字' });
-    } else if (
-      p.moduleEfficiency < PARAM_RANGES.moduleEfficiency.min ||
-      p.moduleEfficiency > PARAM_RANGES.moduleEfficiency.max
-    ) {
-      errors.push({
-        field: 'moduleEfficiency',
-        message: `组件效率需在 ${PARAM_RANGES.moduleEfficiency.min}%-${PARAM_RANGES.moduleEfficiency.max}% 之间`,
-      });
-    }
-  }
+  const err3 = validateNumberField('moduleEfficiency', p.moduleEfficiency, PARAM_RANGES.moduleEfficiency, '组件效率', '%');
+  if (err3) errors.push(err3);
 
-  if (p.avgSunlightHours !== undefined) {
-    if (typeof p.avgSunlightHours !== 'number' || isNaN(p.avgSunlightHours)) {
-      errors.push({ field: 'avgSunlightHours', message: '日均日照必须是数字' });
-    } else if (
-      p.avgSunlightHours < PARAM_RANGES.avgSunlightHours.min ||
-      p.avgSunlightHours > PARAM_RANGES.avgSunlightHours.max
-    ) {
-      errors.push({
-        field: 'avgSunlightHours',
-        message: `日均日照需在 ${PARAM_RANGES.avgSunlightHours.min}-${PARAM_RANGES.avgSunlightHours.max} 小时之间`,
-      });
-    }
-  }
+  const err4 = validateNumberField('avgSunlightHours', p.avgSunlightHours, PARAM_RANGES.avgSunlightHours, '日均有效日照', '小时');
+  if (err4) errors.push(err4);
 
-  if (p.electricityPrice !== undefined) {
-    if (typeof p.electricityPrice !== 'number' || isNaN(p.electricityPrice)) {
-      errors.push({ field: 'electricityPrice', message: '电价必须是数字' });
-    } else if (
-      p.electricityPrice < PARAM_RANGES.electricityPrice.min ||
-      p.electricityPrice > PARAM_RANGES.electricityPrice.max
-    ) {
-      errors.push({
-        field: 'electricityPrice',
-        message: `电价需在 ${PARAM_RANGES.electricityPrice.min}-${PARAM_RANGES.electricityPrice.max} 元/kWh 之间`,
-      });
-    }
-  }
+  const err5 = validateNumberField('electricityPrice', p.electricityPrice, PARAM_RANGES.electricityPrice, '上网电价', '元/kWh');
+  if (err5) errors.push(err5);
 
-  if (p.installationCost !== undefined) {
-    if (typeof p.installationCost !== 'number' || isNaN(p.installationCost)) {
-      errors.push({ field: 'installationCost', message: '安装成本必须是数字' });
-    } else if (
-      p.installationCost < PARAM_RANGES.installationCost.min ||
-      p.installationCost > PARAM_RANGES.installationCost.max
-    ) {
-      errors.push({
-        field: 'installationCost',
-        message: `安装成本需在 ${PARAM_RANGES.installationCost.min.toLocaleString()}-${PARAM_RANGES.installationCost.max.toLocaleString()} 元之间`,
-      });
-    }
-  }
+  const err6 = validateNumberField('installationCost', p.installationCost, PARAM_RANGES.installationCost, '系统安装成本', '元');
+  if (err6) errors.push(err6);
 
   return errors;
 }

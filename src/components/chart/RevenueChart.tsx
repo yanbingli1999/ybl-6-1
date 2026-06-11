@@ -30,8 +30,9 @@ export default function RevenueChart() {
   const { schemes, activeSchemeId } = useSolarStore();
   const activeScheme = schemes.find((s) => s.id === activeSchemeId) ?? null;
   const result = activeScheme?.result;
+  const revenueCurve = result?.revenueCurve ?? [];
 
-  if (!activeScheme || !result) {
+  if (!activeScheme || !result || revenueCurve.length === 0) {
     return (
       <div className="card animate-fade-in-up">
         <div className="card-body flex flex-col items-center justify-center gap-3 py-16 text-center">
@@ -45,17 +46,17 @@ export default function RevenueChart() {
     );
   }
 
-  const { revenueCurve } = result;
   const labels = revenueCurve.map((p) => `第 ${p.year} 年`);
   const netValues = revenueCurve.map((p) => p.cumulative + p.cost);
   const zeroLine = revenueCurve.map(() => 0);
 
   const paybackIdx = revenueCurve.findIndex((p) => p.cumulative >= Math.abs(p.cost));
   const pointBgColors = netValues.map((_, i) =>
-    i === paybackIdx ? '#10B981' : 'transparent'
+    paybackIdx >= 0 && i === paybackIdx ? '#10B981' : 'transparent'
   );
-  const pointRadii = netValues.map((_, i) => (i === paybackIdx ? 7 : 0));
-  const pointHoverRadii = netValues.map((_, i) => (i === paybackIdx ? 9 : 3));
+  const pointRadii = netValues.map((_, i) => (paybackIdx >= 0 && i === paybackIdx ? 7 : 0));
+  const pointHoverRadii = netValues.map((_, i) => (paybackIdx >= 0 && i === paybackIdx ? 9 : 3));
+  const paybackYear = paybackIdx >= 0 ? revenueCurve[paybackIdx].year : -1;
 
   const data = {
     labels,
@@ -122,7 +123,7 @@ export default function RevenueChart() {
           title: (items) => {
             if (!items.length) return '';
             const idx = items[0].dataIndex;
-            if (idx === paybackIdx) {
+            if (paybackIdx >= 0 && idx === paybackIdx) {
               return `第 ${revenueCurve[idx].year} 年 · 回本点 🎉`;
             }
             return items[0].label;
@@ -155,7 +156,7 @@ export default function RevenueChart() {
           callback: (_, index) => {
             const yr = revenueCurve[index]?.year;
             if (yr === undefined) return '';
-            if (yr % 5 === 0 || yr === 1 || yr === paybackIdx) return `第${yr}年`;
+            if (yr % 5 === 0 || yr === 1 || yr === paybackYear) return `第 ${yr} 年`;
             return '';
           },
         },

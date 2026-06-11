@@ -1,4 +1,4 @@
-import { Zap, DollarSign, RefreshCw, TrendingUp, Leaf, Gauge, Sparkles } from 'lucide-react';
+import { Zap, DollarSign, RefreshCw, TrendingUp, Leaf, Gauge, Sparkles, AlertTriangle } from 'lucide-react';
 import { useSolarStore } from '@/store/useSolarStore';
 import { useCountUp } from '@/hooks/useCountUp';
 import {
@@ -14,8 +14,23 @@ export default function ResultCards() {
   const { schemes, activeSchemeId } = useSolarStore();
   const activeScheme = schemes.find((s) => s.id === activeSchemeId) ?? null;
   const result = activeScheme?.result;
+  const params = activeScheme?.params;
 
-  if (!activeScheme || !result) {
+  const annualGeneration = result?.annualGeneration ?? 0;
+  const annualRevenue = result?.annualRevenue ?? 0;
+  const paybackYears = result?.paybackYears ?? 0;
+  const netProfit25Years = result?.netProfit25Years ?? 0;
+  const co2Reduction = result?.co2Reduction ?? 0;
+  const systemPower = params ? (params.roofArea * params.moduleEfficiency) / 100 : 0;
+
+  const genAnim = useCountUp(isFinite(annualGeneration) ? annualGeneration : 0, 800, 1);
+  const revAnim = useCountUp(isFinite(annualRevenue) ? annualRevenue : 0, 800, 2);
+  const paybackAnim = useCountUp(isFinite(paybackYears) ? paybackYears : 0, 800, 1);
+  const profitAnim = useCountUp(isFinite(netProfit25Years) ? netProfit25Years : 0, 800, 2);
+  const co2Anim = useCountUp(isFinite(co2Reduction) ? co2Reduction : 0, 800, 1);
+  const powerAnim = useCountUp(isFinite(systemPower) ? systemPower : 0, 800, 1);
+
+  if (!activeScheme) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="metric-card col-span-full flex flex-col items-center justify-center gap-2 py-10 text-center animate-fade-in-up">
@@ -29,16 +44,26 @@ export default function ResultCards() {
     );
   }
 
-  const { params } = activeScheme;
-  const { annualGeneration, annualRevenue, paybackYears, netProfit25Years, co2Reduction } = result;
-  const systemPower = (params.roofArea * params.moduleEfficiency) / 100;
+  if (!result || !params) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="metric-card col-span-full flex flex-col items-center justify-center gap-2 py-10 text-center animate-fade-in-up">
+          <AlertTriangle className="h-8 w-8 text-rose-400" />
+          <h3 className="font-display text-lg text-ink-700">部分参数不合法，请检查输入</h3>
+          <p className="text-sm text-ink-500 max-w-md">
+            请检查屋顶面积、组件效率、电价等参数是否填写正确
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  const genVal = useCountUp(annualGeneration, 800, 1);
-  const revVal = useCountUp(annualRevenue, 800, 2);
-  const paybackVal = useCountUp(paybackYears, 800, 1);
-  const profitVal = useCountUp(netProfit25Years, 800, 2);
-  const co2Val = useCountUp(co2Reduction, 800, 1);
-  const powerVal = useCountUp(systemPower, 800, 1);
+  const genVal = isFinite(annualGeneration) ? genAnim : annualGeneration;
+  const revVal = isFinite(annualRevenue) ? revAnim : annualRevenue;
+  const paybackVal = isFinite(paybackYears) ? paybackAnim : paybackYears;
+  const profitVal = isFinite(netProfit25Years) ? profitAnim : netProfit25Years;
+  const co2Val = isFinite(co2Reduction) ? co2Anim : co2Reduction;
+  const powerVal = isFinite(systemPower) ? powerAnim : systemPower;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

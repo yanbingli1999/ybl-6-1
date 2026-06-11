@@ -6,8 +6,9 @@ import ResultCards from '@/components/result/ResultCards';
 import RevenueChart from '@/components/chart/RevenueChart';
 import SensitivityTable from '@/components/analysis/SensitivityTable';
 import ComparePanel from '@/components/compare/ComparePanel';
+import CalculationHistory from '@/components/history/CalculationHistory';
 import { useSolarStore } from '@/store/useSolarStore';
-import { Sparkles, Sun, Loader2 } from 'lucide-react';
+import { Sparkles, Sun, Loader2, History } from 'lucide-react';
 
 function EmptyStateGuide() {
   return (
@@ -149,6 +150,24 @@ export default function Home() {
                     </div>
                     <div className="card-body">
                       <SensitivityTable />
+                    </div>
+                  </section>
+
+                  <section
+                    className="card animate-fade-in-up"
+                    style={{ animationDelay: '240ms' }}
+                  >
+                    <div className="card-header">
+                      <div className="flex items-center gap-2">
+                        <History className="h-4 w-4 text-solar-600" />
+                        <h3 className="font-display text-base text-ink-800">
+                          历史估算
+                        </h3>
+                      </div>
+                      <span className="tag tag-info">参数修改自动记录</span>
+                    </div>
+                    <div className="card-body">
+                      <CalculationHistory />
                     </div>
                   </section>
                 </div>

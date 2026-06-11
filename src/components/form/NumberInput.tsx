@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { cn } from '../../lib/utils';
 
 export interface NumberInputProps {
@@ -21,30 +22,60 @@ export function NumberInput({
   unit,
   error,
 }: NumberInputProps) {
+  const [displayValue, setDisplayValue] = useState<string>(
+    Number.isFinite(value) ? String(value) : '',
+  );
+
+  useEffect(() => {
+    setDisplayValue(Number.isFinite(value) ? String(value) : '');
+  }, [value]);
+
+  const clamp = (n: number) => Math.min(Math.max(n, min), max);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    if (raw === '' || raw === '-') {
-      onChange(0);
+    setDisplayValue(raw);
+
+    if (raw === '' || raw === '-' || raw === '.') {
       return;
     }
+
     const num = Number(raw);
-    if (!isNaN(num)) {
+    if (!isNaN(num) && isFinite(num) && num !== value) {
       onChange(num);
     }
   };
 
   const handleInputBlur = () => {
-    const clamped = Math.min(Math.max(value, min), max);
+    const raw = displayValue.trim();
+
+    if (raw === '' || raw === '-' || raw === '.') {
+      setDisplayValue(Number.isFinite(value) ? String(value) : '');
+      return;
+    }
+
+    const num = Number(raw);
+    if (!isNaN(num) && isFinite(num)) {
+      const clamped = clamp(num);
+      if (clamped !== value) {
+        onChange(clamped);
+      }
+      setDisplayValue(String(clamped));
+    } else {
+      setDisplayValue(Number.isFinite(value) ? String(value) : '');
+    }
+  };
+
+  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const num = Number(e.target.value);
+    const clamped = clamp(num);
     if (clamped !== value) {
       onChange(clamped);
     }
   };
 
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(Number(e.target.value));
-  };
-
   const hasError = !!error;
+  const clampedValue = Number.isFinite(value) ? clamp(value) : min;
 
   return (
     <div className="input-group">
@@ -55,8 +86,9 @@ export function NumberInput({
 
       <div className="input-wrap">
         <input
-          type="number"
-          value={Number.isFinite(value) ? value : ''}
+          type="text"
+          inputMode="decimal"
+          value={displayValue}
           min={min}
           max={max}
           step={step}
@@ -72,7 +104,7 @@ export function NumberInput({
         min={min}
         max={max}
         step={step}
-        value={Math.min(Math.max(value, min), max)}
+        value={clampedValue}
         onChange={handleSliderChange}
         className="w-full h-2 cursor-pointer appearance-none rounded-full bg-ink-100 accent-solar-600"
       />

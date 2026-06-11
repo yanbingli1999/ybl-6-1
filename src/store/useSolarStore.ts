@@ -6,6 +6,7 @@ import type {
   CreateSchemeRequest,
   CalculationResult,
   ValidationError,
+  CalculateHistoryItem,
 } from '../../shared/types';
 import { DEFAULT_PARAMS } from '../../shared/types';
 import { solarApi } from '../utils/apiClient';
@@ -18,6 +19,7 @@ interface SolarState {
   activeSchemeId: string | null;
   defaultParams: Partial<SchemeParams>;
   compareSchemeIds: string[];
+  calculateHistory: CalculateHistoryItem[];
   sidebarOpen: boolean;
   saveStatus: SaveStatus;
   lastError: string | null;
@@ -43,6 +45,7 @@ export const useSolarStore = create<SolarState>((set, get) => ({
   activeSchemeId: null,
   defaultParams: { ...DEFAULT_PARAMS },
   compareSchemeIds: [],
+  calculateHistory: [],
   sidebarOpen: true,
   saveStatus: 'idle',
   lastError: null,
@@ -57,6 +60,7 @@ export const useSolarStore = create<SolarState>((set, get) => ({
           schemes: data.schemes ?? [],
           activeSchemeId: data.lastActiveSchemeId,
           defaultParams: data.defaultParams ?? { ...DEFAULT_PARAMS },
+          calculateHistory: data.calculateHistory ?? [],
           initialized: true,
           lastError: null,
         });
@@ -115,7 +119,7 @@ export const useSolarStore = create<SolarState>((set, get) => ({
   },
 
   updateParams: async (params) => {
-    const { activeSchemeId, schemes } = get();
+    const { activeSchemeId, schemes, calculateHistory } = get();
     if (!activeSchemeId) return;
 
     const schemeIndex = schemes.findIndex((s) => s.id === activeSchemeId);
@@ -146,8 +150,17 @@ export const useSolarStore = create<SolarState>((set, get) => ({
         const refreshedSchemes = [...newSchemes];
         const idx = refreshedSchemes.findIndex((s) => s.id === res.data!.id);
         if (idx !== -1) refreshedSchemes[idx] = res.data;
+
+        const historyItem: CalculateHistoryItem = {
+          schemeId: activeSchemeId,
+          timestamp: Date.now(),
+          paramsSnapshot: { ...mergedParams },
+        };
+        const newHistory = [historyItem, ...calculateHistory].slice(0, 100);
+
         set({
           schemes: refreshedSchemes,
+          calculateHistory: newHistory,
           saveStatus: 'saved',
           lastError: null,
         });
@@ -248,13 +261,14 @@ export const useSolarStore = create<SolarState>((set, get) => ({
   saveAll: async () => {
     set({ saveStatus: 'saving' });
     try {
-      const { schemes, activeSchemeId, defaultParams } = get();
+      const { schemes, activeSchemeId, defaultParams, calculateHistory } = get();
       const res = await solarApi.getAllData();
       if (!res.success || !res.data) throw new Error('读取失败');
       const data = res.data as SolarDataFile;
       data.schemes = schemes;
       data.lastActiveSchemeId = activeSchemeId;
       data.defaultParams = defaultParams;
+      data.calculateHistory = calculateHistory;
       const putRes = await solarApi.putAllData(data);
       if (putRes.success) {
         set({ saveStatus: 'saved', lastError: null });

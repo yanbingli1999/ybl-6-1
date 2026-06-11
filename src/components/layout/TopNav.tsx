@@ -9,19 +9,32 @@ interface NewSchemeDialogProps {
 
 function NewSchemeDialog({ open, onClose }: NewSchemeDialogProps) {
   const [name, setName] = useState('');
-  const createScheme = useSolarStore((s) => s.createScheme);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const createScheme = useSolarStore((s) => s.createScheme);
+  const schemes = useSolarStore((s) => s.schemes);
 
   if (!open) return null;
 
+  const generateDefaultName = (): string => {
+    const count = schemes.length + 1;
+    return `方案 ${count.toString().padStart(2, '0')}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = name.trim() || `我的方案 ${Date.now().toString().slice(-4)}`;
+    setError(null);
+    const trimmed = name.trim() || generateDefaultName();
     setSubmitting(true);
-    await createScheme({ name: trimmed });
+    const result = await createScheme({ name: trimmed });
     setSubmitting(false);
-    setName('');
-    onClose();
+    if (result) {
+      setName('');
+      onClose();
+    } else {
+      const lastError = useSolarStore.getState().lastError;
+      setError(lastError ?? '创建失败，请重试');
+    }
   };
 
   return (
@@ -38,8 +51,14 @@ function NewSchemeDialog({ open, onClose }: NewSchemeDialogProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="例如：南向屋顶 60㎡"
-          className="input-base mb-6"
+          className={`input-base ${error ? 'input-error mb-2' : 'mb-6'}`}
         />
+        {error && (
+          <div className="mb-4 flex items-center gap-1.5 text-xs text-rose-500">
+            <AlertCircle className="h-3.5 w-3.5" />
+            {error}
+          </div>
+        )}
         <div className="flex justify-end gap-2">
           <button
             type="button"
@@ -64,7 +83,6 @@ export function TopNav() {
     schemes,
     activeSchemeId,
     switchScheme,
-    sidebarOpen,
     toggleSidebar,
     saveStatus,
     compareSchemeIds,
